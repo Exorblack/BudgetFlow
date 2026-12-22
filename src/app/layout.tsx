@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
+import { Suspense } from "react";
+import Footer from "@/components/Home1/footer";
+import Nav from "@/components/Home1/nav";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -21,9 +25,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased font-sans`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col bg-black bg-fixed bg-center bg-no-repeat bg-[radial-gradient(ellipse_at_center,rgba(0,255,102,0.22)_5%,rgba(0,255,102,0.1)_30%,transparent_65%)] text-white"
+      >
+        <Suspense fallback={null}>
+          <Nav />
+        </Suspense>
+        <div className="flex-1">{children}</div>
+        <Footer />
+      </body>
     </html>
   );
 }
