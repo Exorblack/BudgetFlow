@@ -1,5 +1,6 @@
 import { getToken } from "@/lib/cookies";
 
+// Empty = same-origin Next.js API routes (/api/...). Set NEXT_PUBLIC_API_URL only for a separate backend.
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
 function fallbackMessage(status: number): string {
