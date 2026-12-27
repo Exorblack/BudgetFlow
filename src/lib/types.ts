@@ -51,9 +51,10 @@ export type AppNotification = {
 };
 
 export type ManagerDashboard = {
+  entityBudget?: number;
+  entityExpenses?: number | unknown[];
   remainingBudget?: number;
   totalAllocated?: number;
   numberOfEmployees?: number;
   totalPersonalExpenses?: number;
-  entityExpenses?: unknown[];
 };

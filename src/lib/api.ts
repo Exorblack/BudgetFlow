@@ -1,4 +1,5 @@
 import { getToken } from "@/lib/cookies";
+import { demoFetch } from "@/lib/demo-data";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
@@ -38,6 +39,12 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const headers = new Headers(init.headers);
   const token = getToken();
+
+  // Seed demo session: serve fake data, no backend call.
+  if (token === "demo-token") {
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    return demoFetch<T>(path, init);
+  }
 
   if (init.body) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);

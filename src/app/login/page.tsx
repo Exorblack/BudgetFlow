@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { setCookie, setToken } from "@/lib/cookies";
+import { DEMO_ENABLED, findDemoUser } from "@/lib/demo";
 
 interface logres {
   token?: string;
@@ -30,6 +31,17 @@ export default function Login() {
     event.preventDefault();
     setBusy(true);
     setError("");
+
+    // Seed demo (no backend needed): director/demo123 + employee/employee123.
+    const demoUser = apiUrl === "" ? findDemoUser(username, password) : null;
+    if (demoUser) {
+      setToken("demo-token");
+      setCookie("name", demoUser.displayName);
+      setCookie("role", demoUser.role);
+      router.push("/Dashboard");
+      router.refresh();
+      return;
+    }
 
     try {
       const res = await fetch(`${apiUrl}/Auth/login`, {
@@ -120,6 +132,20 @@ export default function Login() {
             {busy ? "Logging in..." : "Log in"}
           </button>
         </form>
+
+        {DEMO_ENABLED && apiUrl === "" && (
+          <div className="mt-4 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs leading-relaxed text-emerald-300">
+            <p className="font-semibold">Demo accounts (no backend needed):</p>
+            <p className="mt-1">
+              Director — <span className="font-mono">demo</span> /{" "}
+              <span className="font-mono">demo123</span>
+            </p>
+            <p>
+              Employee — <span className="font-mono">employee</span> /{" "}
+              <span className="font-mono">employee123</span>
+            </p>
+          </div>
+        )}
 
         <p className="mt-4 text-sm text-zinc-400">
           <Link href="/" className="text-emerald-400 hover:underline">
