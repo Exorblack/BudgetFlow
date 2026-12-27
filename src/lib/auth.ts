@@ -1,3 +1,5 @@
+import jwt from "jsonwebtoken";
+
 export type JwtPayload = {
   name?: string;
   userName?: string;
@@ -15,31 +17,9 @@ export type JwtPayload = {
 
 const key = () => process.env.JWT_KEY;
 
-// Lax check used on the client (static Pages demo): the backend
-// always re-validates the real token on every API call.
-export function isValidJwt(token: string): boolean {
-  if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 3) return false;
-
-  try {
-    const payload = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
-    const data = JSON.parse(payload) as { exp?: number };
-    return !data.exp || data.exp * 1000 > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-export async function verifyJwt(
-  token: string,
-): Promise<Record<string, unknown> | null> {
+export function verifyJwt(token: string): JwtPayload | null {
   const secret = key();
   if (!secret || !token) return null;
-
-  // Dynamic import: jsonwebtoken is Node-only and must not end up
-  // in the client (static export) bundle.
-  const { default: jwt } = await import("jsonwebtoken");
 
   try {
     const payload = jwt.verify(token, secret, {
@@ -51,11 +31,10 @@ export async function verifyJwt(
   }
 }
 
-export async function signJwt(payload: object): Promise<string> {
+export function signJwt(payload: object): string {
   const secret = key();
   if (!secret) throw new Error("JWT KEY is not set");
 
-  const { default: jwt } = await import("jsonwebtoken");
   return jwt.sign(payload, secret, {
     algorithm: "HS256",
     expiresIn: "1h",
