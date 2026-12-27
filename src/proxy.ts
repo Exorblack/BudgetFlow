@@ -15,9 +15,9 @@ function readRawClaim(payload: Record<string, unknown> | null, keys: string[]) {
   return undefined;
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const token = request.cookies.get("token")?.value ?? "";
-  const payload = token ? verifyJwt(token) : null;
+  const payload = token ? await verifyJwt(token) : null;
   const { pathname } = request.nextUrl;
 
   if (
@@ -37,13 +37,15 @@ export function proxy(request: NextRequest) {
   }
 
   const name = payload
-    ? payload.name ||
-      payload.userName ||
-      payload.username ||
-      payload.Name ||
-      payload.UserName ||
-      request.cookies.get("name")?.value ||
-      ""
+    ? String(
+        payload.name ||
+          payload.userName ||
+          payload.username ||
+          payload.Name ||
+          payload.UserName ||
+          request.cookies.get("name")?.value ||
+          "",
+      )
     : "";
 
   const rawRoleId = payload?.roleId ?? payload?.RoleId ?? payload?.role_id;
@@ -64,7 +66,7 @@ export function proxy(request: NextRequest) {
     if (roleId === 2) rawRole = "User";
   }
 
-  const role = payload ? normalizeRole(rawRole.toString()) : "";
+  const role = payload ? normalizeRole(String(rawRole ?? "")) : "";
   const requestHeaders = new Headers(request.headers);
 
   if (name) requestHeaders.set("x-user-name", encodeURIComponent(name));
