@@ -32,12 +32,12 @@ export default function Login() {
     setBusy(true);
     setError("");
 
-    // Seed demo (no backend needed): director/demo123 + employee/employee123.
-    const demoUser = apiUrl === "" ? findDemoUser(username, password) : null;
-    if (demoUser) {
+    // Demo login (see src/lib/demo.ts).
+    const demo = apiUrl === "" ? findDemoUser(username, password) : null;
+    if (demo) {
       setToken("demo-token");
-      setCookie("name", demoUser.displayName);
-      setCookie("role", demoUser.role);
+      setCookie("name", demo.userName);
+      setCookie("role", demo.role);
       router.push("/Dashboard");
       router.refresh();
       return;
@@ -135,7 +135,7 @@ export default function Login() {
 
         {DEMO_ENABLED && apiUrl === "" && (
           <div className="mt-4 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs leading-relaxed text-emerald-300">
-            <p className="font-semibold">Demo accounts (no backend needed):</p>
+            <p className="font-semibold">Demo accounts:</p>
             <p className="mt-1">
               Director — <span className="font-mono">demo</span> /{" "}
               <span className="font-mono">demo123</span>

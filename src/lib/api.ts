@@ -40,7 +40,7 @@ export async function apiFetch<T>(
   const headers = new Headers(init.headers);
   const token = getToken();
 
-  // Seed demo session: serve fake data, no backend call.
+  // Demo session: serve local demo data.
   if (token === "demo-token") {
     await new Promise((resolve) => setTimeout(resolve, 120));
     return demoFetch<T>(path, init);
